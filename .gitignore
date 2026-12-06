@@ -1,0 +1,15 @@
+# Build-Ordner
+build/
+isodir/
+
+# Kompilierte Dateien
+*.o
+*.bin
+*.elf
+*.iso
+*.img
+
+# Editor- und Systemdateien
+.vscode/
+*.swp
+.DS_Store
