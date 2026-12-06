@@ -1,0 +1,7 @@
+-ffreestanding
+-nostdlibinc
+-fno-builtin
+--target=i686-unknown-elf
+-std=gnu99
+-Ikernel/include
+-Ilibc/include
