@@ -1,8 +1,15 @@
 #include <kernel/pmm.h>
 #include <stdbool.h>
 
-uint32_t bitmap[32768];
+#define FRAME_SIZE 4096
+#define BITMAP_ENTRIES 32768
+#define TOTAL_FRAMES (BITMAP_ENTRIES * 32)
+
+uint32_t bitmap[BITMAP_ENTRIES];
 int smallest_unused_frame = 0;
+
+extern char kernel_start[];
+extern char kernel_end[];
 
 static void mark_used(uint32_t frame) {
   uint32_t array_index = frame / 32;
@@ -26,14 +33,13 @@ static bool frame_unused(uint32_t frame) {
 }
 
 uint32_t alloc_page(void) {
-  for (int i = smallest_unused_frame;
-       i < (sizeof(bitmap) / sizeof(bitmap[0])) * 32; i++) {
+  for (int i = smallest_unused_frame; i < TOTAL_FRAMES; i++) {
     if (!frame_unused(i)) {
       mark_used(i);
 
       smallest_unused_frame = i + 1;
 
-      return i * 4096;
+      return i * FRAME_SIZE;
     }
   }
 
@@ -41,10 +47,10 @@ uint32_t alloc_page(void) {
 }
 
 void free_page(uint32_t addr) {
-  if (addr / 4096 < smallest_unused_frame) {
-    smallest_unused_frame = addr / 4096;
+  if (addr / FRAME_SIZE < smallest_unused_frame) {
+    smallest_unused_frame = addr / FRAME_SIZE;
   }
-  mark_free(addr / 4096);
+  mark_free(addr / FRAME_SIZE);
 }
 
 void init_bitmap(multiboot_info_t *mbi) {
@@ -58,17 +64,17 @@ void init_bitmap(multiboot_info_t *mbi) {
 
     if (mmmt->type == MULTIBOOT_MEMORY_AVAILABLE) {
       uint64_t start = mmmt->addr;
-      if (start >= 0x100000000) {
+      if (start >= 0x100000000ULL) {
         continue;
       }
 
       uint64_t end = mmmt->addr + mmmt->len;
-      if (end >= 0x100000000) {
-        end = 0x100000000;
+      if (end >= 0x100000000ULL) {
+        end = 0x100000000ULL;
       }
 
-      uint32_t start_frame = (start + 4095) / 4096;
-      uint32_t end_frame = end / 4096;
+      uint32_t start_frame = (start + 4095) / FRAME_SIZE;
+      uint32_t end_frame = end / FRAME_SIZE;
 
       for (uint32_t j = start_frame; j < end_frame; j++) {
         mark_free(j);
@@ -79,5 +85,12 @@ void init_bitmap(multiboot_info_t *mbi) {
   // Reserve first MB
   for (int i = 0; i <= 255; i++) {
     mark_used(i);
+  }
+
+  uint32_t kstart = (uint32_t)kernel_start / FRAME_SIZE;
+  uint32_t kend = ((uint32_t)kernel_end + FRAME_SIZE - 1) / FRAME_SIZE;
+
+  for (uint32_t f = kstart; f < kend; f++) {
+    mark_used(f);
   }
 }
