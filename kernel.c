@@ -1,6 +1,8 @@
 #include <kernel/gdt.h>
 #include <kernel/idt.h>
+#include <kernel/multiboot.h>
 #include <kernel/pic.h>
+#include <kernel/pmm.h>
 #include <kernel/printk.h>
 #include <kernel/tty.h>
 
@@ -19,14 +21,32 @@
 #error "This tutorial needs to be compiled with a ix86-elf compiler"
 #endif
 
-void kernel_main(void) {
+extern char kernel_start[];
+extern char kernel_end[];
+
+void kernel_main(uint32_t magic, multiboot_info_t *mbi) {
   terminal_initialize();
+
+  if (magic != MULTIBOOT_BOOTLOADER_MAGIC) {
+    printk("Error: Magic number is not right. Magic Number: 0x%X, Expected: "
+           "0x%X\n",
+           magic, MULTIBOOT_BOOTLOADER_MAGIC);
+    return;
+  }
+
+  if (!(mbi->flags >> 6 & 0x1)) {
+    printk("Memory map flag not set!\n");
+    return;
+  }
+
   gdt_init();
   printk("GDT loaded\n");
   idt_init();
   printk("IDT loaded\n");
   pic_init();
   __asm__ volatile("sti");
+
+  init_bitmap(mbi);
 
   for (;;)
     __asm__ volatile("hlt");

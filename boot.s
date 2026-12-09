@@ -84,6 +84,14 @@ _start:
 	stack since (pushed 0 bytes so far), so the alignment has thus been
 	preserved and the call is well defined.
 	*/
+  
+	mov $stack_top, %esp
+
+	sub $8, %esp
+
+	push %ebx
+  push %eax
+
 	call kernel_main
 
 	/*

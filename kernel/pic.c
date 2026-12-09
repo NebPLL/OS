@@ -1,3 +1,4 @@
+#include "kernel/printk.h"
 #include <kernel/io.h>
 #include <kernel/keyboard.h>
 #include <stdint.h>
