@@ -46,8 +46,10 @@ void kernel_main(uint32_t magic, multiboot_info_t *mbi) {
   pic_init();
   __asm__ volatile("sti"); // Activated Hardware interrupts.
   init_bitmap(mbi);
+  paging_init();
 
-  printk("test\n");
+  int *test = (int *)0xDEADB000;
+  test[0] = 1;
 
   for (;;)
     __asm__ volatile("hlt");

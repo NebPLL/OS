@@ -1,7 +1,7 @@
+#include "kernel/paging.h"
 #include <kernel/idt.h>
 #include <kernel/pic.h>
 #include <kernel/printk.h>
-#include <stdint.h>
 
 struct idtr {
   uint16_t size;
@@ -14,13 +14,6 @@ struct idt_entry {
   uint8_t zero;
   uint8_t attribute;
   uint16_t offset_high;
-} __attribute__((packed));
-
-struct registers {
-  uint32_t gs, fs, es, ds;
-  uint32_t edi, esi, ebp, esp_dummy, ebx, edx, ecx, eax;
-  uint32_t int_no, err_code;
-  uint32_t eip, cs, eflags;
 } __attribute__((packed));
 
 extern uint32_t isr_table[48];
@@ -79,10 +72,14 @@ void idt_init(void) {
 }
 
 void isr_handler(struct registers *r) {
-  if (r->int_no < 32)
-    printk("Exception: %s\n", exception_names[r->int_no]);
-
-  else if (r->int_no < 48 && r->int_no > 31) {
+  if (r->int_no < 32) {
+    if (r->int_no == 14) {
+      page_fault_handler(r);
+      return;
+    } else {
+      printk("Exception: %s\n", exception_names[r->int_no]);
+    }
+  } else if (r->int_no < 48 && r->int_no > 31) {
     pic_acknowledge(r->int_no);
     return;
   } else

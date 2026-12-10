@@ -33,7 +33,7 @@ static bool frame_used(uint32_t frame) {
   return bitmap[array_index] & (1u << bit);
 }
 
-uint32_t alloc_page(void) {
+uint32_t alloc_frame(void) {
   for (uint32_t i = smallest_unused_frame; i < TOTAL_FRAMES; i++) {
     if (!frame_used(i)) {
       mark_used(i);
@@ -47,7 +47,7 @@ uint32_t alloc_page(void) {
   return 0;
 }
 
-void free_page(uint32_t addr) {
+void free_frame(uint32_t addr) {
   if (addr / FRAME_SIZE < smallest_unused_frame) {
     smallest_unused_frame = addr / FRAME_SIZE;
   }
