@@ -4,4 +4,4 @@
 --target=i686-unknown-elf
 -std=gnu99
 -Ikernel/include
--Ilibc/include
+-I.

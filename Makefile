@@ -10,7 +10,7 @@ ISO     := $(BUILD)/myos.iso
 
 # Alle Ordner namens "include" finden (z. B. kernel/include, libc/include)
 INC_DIRS := $(patsubst ./%,%,$(shell find . -path ./$(BUILD) -prune -o -type d -name include -print))
-INCLUDES := $(addprefix -I,$(INC_DIRS))
+INCLUDES := -I. $(addprefix -I,$(INC_DIRS))
 
 # Flags
 CFLAGS  := -std=gnu99 -ffreestanding -O2 -Wall -Wextra -MMD -MP $(INCLUDES)

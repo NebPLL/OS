@@ -1,12 +1,13 @@
 #include <kernel/pmm.h>
 #include <stdbool.h>
+#include <stdint.h>
 
 #define FRAME_SIZE 4096
 #define BITMAP_ENTRIES 32768
 #define TOTAL_FRAMES (BITMAP_ENTRIES * 32)
 
-uint32_t bitmap[BITMAP_ENTRIES];
-int smallest_unused_frame = 0;
+static uint32_t bitmap[BITMAP_ENTRIES];
+static uint32_t smallest_unused_frame = 0;
 
 extern char kernel_start[];
 extern char kernel_end[];
@@ -25,7 +26,7 @@ static void mark_free(uint32_t frame) {
   bitmap[array_index] &= ~(1u << bit);
 }
 
-static bool frame_unused(uint32_t frame) {
+static bool frame_used(uint32_t frame) {
   uint32_t array_index = frame / 32;
   uint32_t bit = frame % 32;
 
@@ -33,8 +34,8 @@ static bool frame_unused(uint32_t frame) {
 }
 
 uint32_t alloc_page(void) {
-  for (int i = smallest_unused_frame; i < TOTAL_FRAMES; i++) {
-    if (!frame_unused(i)) {
+  for (uint32_t i = smallest_unused_frame; i < TOTAL_FRAMES; i++) {
+    if (!frame_used(i)) {
       mark_used(i);
 
       smallest_unused_frame = i + 1;
@@ -58,7 +59,8 @@ void init_bitmap(multiboot_info_t *mbi) {
     bitmap[i] = 0xFFFFFFFF;
   }
 
-  for (int i = 0; i < mbi->mmap_length; i += sizeof(multiboot_memory_map_t)) {
+  for (uint32_t i = 0; i < mbi->mmap_length;
+       i += sizeof(multiboot_memory_map_t)) {
     multiboot_memory_map_t *mmmt =
         (multiboot_memory_map_t *)(mbi->mmap_addr + i);
 
@@ -83,7 +85,7 @@ void init_bitmap(multiboot_info_t *mbi) {
   }
 
   // Reserve first MB
-  for (int i = 0; i <= 255; i++) {
+  for (uint32_t i = 0; i <= 255; i++) {
     mark_used(i);
   }
 

@@ -1,11 +1,13 @@
 #include <kernel/gdt.h>
 #include <kernel/idt.h>
 #include <kernel/multiboot.h>
+#include <kernel/paging.h>
 #include <kernel/pic.h>
 #include <kernel/pmm.h>
 #include <kernel/printk.h>
 #include <kernel/tty.h>
 
+#include <lib/string.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -40,13 +42,12 @@ void kernel_main(uint32_t magic, multiboot_info_t *mbi) {
   }
 
   gdt_init();
-  printk("GDT loaded\n");
   idt_init();
-  printk("IDT loaded\n");
   pic_init();
-  __asm__ volatile("sti");
-
+  __asm__ volatile("sti"); // Activated Hardware interrupts.
   init_bitmap(mbi);
+
+  printk("test\n");
 
   for (;;)
     __asm__ volatile("hlt");
