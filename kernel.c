@@ -2,6 +2,7 @@
 #include <kernel/idt.h>
 #include <kernel/multiboot.h>
 #include <kernel/paging.h>
+#include <kernel/paging_test.h>
 #include <kernel/pic.h>
 #include <kernel/pmm.h>
 #include <kernel/printk.h>
@@ -48,8 +49,7 @@ void kernel_main(uint32_t magic, multiboot_info_t *mbi) {
   init_bitmap(mbi);
   paging_init();
 
-  int *test = (int *)0xDEADB000;
-  test[0] = 1;
+  paging_test();
 
   for (;;)
     __asm__ volatile("hlt");
